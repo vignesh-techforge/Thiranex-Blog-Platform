@@ -1,0 +1,42 @@
+<div class="alert" data-form-alert hidden></div>
+<form id="post-form" data-mode="{{ 'edit' if post else 'create' }}"
+      {% if post %}data-post-id="{{ post.id }}"{% endif %} enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" maxlength="200" required
+               value="{{ post.title if post else '' }}">
+        <small class="field-error" data-error-for="title"></small>
+    </div>
+    <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+            <option value="">Choose a category</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if post and post.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <small class="field-error" data-error-for="category"></small>
+    </div>
+    <div class="field">
+        <label for="content">Content</label>
+        <textarea id="content" name="content" rows="12" required>{{ post.content if post else '' }}</textarea>
+        <small class="field-error" data-error-for="content"></small>
+    </div>
+    <div class="field">
+        <label for="image">Cover image <span class="muted">(optional, PNG/JPG/GIF/WebP, max 2 MB)</span></label>
+        {% if post and post.image_url %}
+        <div class="current-image">
+            <img src="{{ post.image_url }}" alt="Current cover image">
+            <label class="check"><input type="checkbox" name="remove_image" value="true"> Remove current image</label>
+        </div>
+        {% endif %}
+        <input id="image" name="image" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,image/*">
+        <img id="image-preview" class="image-preview" alt="Selected image preview" hidden>
+        <small class="field-error" data-error-for="image"></small>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if post else 'Publish post' }}</button>
+        <a class="btn btn-outline" href="{{ url_for('post_detail', post_id=post.id) if post else url_for('index') }}">Cancel</a>
+    </div>
+</form>

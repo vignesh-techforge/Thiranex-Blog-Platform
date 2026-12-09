@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="dash-head">
+    <div>
+        <h1>Hello, {{ current_user.username }}</h1>
+        <p class="muted">{{ current_user.email }} &middot; member since {{ current_user.created_at | pretty_date }}</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('create_post_page') }}">Write a post</a>
+</section>
+
+<section class="stats">
+    <div class="stat"><strong>{{ stats.posts }}</strong><span>Posts published</span></div>
+    <div class="stat"><strong>{{ stats.comments_received }}</strong><span>Comments on your posts</span></div>
+    <div class="stat"><strong>{{ stats.comments_written }}</strong><span>Comments you wrote</span></div>
+</section>
+
+<h2>Your posts</h2>
+{% if posts %}
+<ul class="post-rows">
+    {% for post in posts %}
+    <li class="post-row" data-post-row="{{ post.id }}">
+        <div class="post-row-main">
+            <a class="post-row-title" href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a>
+            <span class="meta">{{ post.category }} &middot; {{ post.created_at | pretty_date }}
+                &middot; {{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}</span>
+        </div>
+        <div class="post-row-actions">
+            <a class="btn btn-outline btn-sm" href="{{ url_for('edit_post_page', post_id=post.id) }}">Edit</a>
+            <button class="btn btn-danger btn-sm" type="button" data-delete-post="{{ post.id }}">Delete</button>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+    <h2>You haven't published anything yet</h2>
+    <p>Your first post only takes a minute to write.</p>
+    <a class="btn btn-primary" href="{{ url_for('create_post_page') }}">Write a post</a>
+</div>
+{% endif %}
+{% endblock %}

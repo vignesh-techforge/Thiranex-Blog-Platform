@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h1>Create your account</h1>
+    <p class="muted">Join to publish posts and comment on others.</p>
+    <div class="alert" data-form-alert hidden></div>
+    <form id="register-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" minlength="3" maxlength="30"
+                   autocomplete="username" required>
+            <small class="hint">3-30 characters: letters, numbers, underscore.</small>
+            <small class="field-error" data-error-for="username"></small>
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" maxlength="120" autocomplete="email" required>
+            <small class="field-error" data-error-for="email"></small>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" minlength="8" maxlength="128"
+                   autocomplete="new-password" required>
+            <small class="hint">At least 8 characters, with a letter and a number.</small>
+            <small class="field-error" data-error-for="password"></small>
+        </div>
+        <div class="field">
+            <label for="confirm_password">Confirm password</label>
+            <input id="confirm_password" name="confirm_password" type="password"
+                   autocomplete="new-password" required>
+            <small class="field-error" data-error-for="confirm_password"></small>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <p class="form-foot">Already registered? <a href="{{ url_for('login_page') }}">Log in</a></p>
+</section>
+{% endblock %}

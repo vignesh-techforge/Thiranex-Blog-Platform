@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<article class="post">
+    <span class="badge">{{ post.category }}</span>
+    <h1 class="post-title">{{ post.title }}</h1>
+    <p class="meta">By <strong>{{ post.author }}</strong> on {{ post.created_at | pretty_date }}
+        {% if post.updated_at != post.created_at %}&middot; updated {{ post.updated_at | pretty_date }}{% endif %}</p>
+
+    {% if current_user and current_user.id == post.user_id %}
+    <div class="owner-actions">
+        <a class="btn btn-outline btn-sm" href="{{ url_for('edit_post_page', post_id=post.id) }}">Edit post</a>
+        <button class="btn btn-danger btn-sm" type="button"
+                data-delete-post="{{ post.id }}" data-redirect="{{ url_for('dashboard') }}">Delete post</button>
+    </div>
+    {% endif %}
+
+    {% if post.image_url %}
+    <img class="post-image" src="{{ post.image_url }}" alt="Cover image for {{ post.title }}">
+    {% endif %}
+
+    <div class="post-content">{{ post.content }}</div>
+</article>
+
+<section class="comments" id="comments" data-post-id="{{ post.id }}">
+    <h2>Comments <span id="comment-count" class="muted"></span></h2>
+
+    {% if current_user %}
+    <form id="comment-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+            <label for="comment-content">Add a comment</label>
+            <textarea id="comment-content" name="content" rows="3" maxlength="1000"
+                      placeholder="Share your thoughts" required></textarea>
+            <small class="field-error" data-error-for="content"></small>
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">Post comment</button>
+    </form>
+    {% else %}
+    <p class="notice"><a href="{{ url_for('login_page') }}">Log in</a> or
+        <a href="{{ url_for('register_page') }}">sign up</a> to join the discussion.</p>
+    {% endif %}
+
+    <ul id="comment-list" class="comment-list" aria-live="polite">
+        <li class="muted">Loading comments&hellip;</li>
+    </ul>
+</section>
+{% endblock %}

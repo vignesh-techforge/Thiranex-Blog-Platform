@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Stories, ideas and answers from our writers</h1>
+    <p>Read what the community is writing, join the conversation in the comments, or publish a post of your own.</p>
+    <form class="search-bar" method="get" action="{{ url_for('index') }}" role="search">
+        <input type="search" name="q" value="{{ search }}" maxlength="100"
+               placeholder="Search by title, text or author" aria-label="Search posts">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+</section>
+
+<nav class="chips" aria-label="Filter by category">
+    <a class="chip {% if not active_category %}active{% endif %}"
+       href="{{ url_for('index', q=search or None) }}">All</a>
+    {% for cat in categories %}
+        <a class="chip {% if active_category == cat %}active{% endif %}"
+           href="{{ url_for('index', category=cat, q=search or None) }}">{{ cat }}</a>
+    {% endfor %}
+</nav>
+
+<p class="result-info">
+    {{ total }} post{{ '' if total == 1 else 's' }}
+    {% if search %} matching &ldquo;{{ search }}&rdquo;{% endif %}
+    {% if active_category %} in {{ active_category }}{% endif %}
+</p>
+
+{% if posts %}
+<div class="grid">
+    {% for post in posts %}
+    <article class="card">
+        {% if post.image_url %}
+        <a href="{{ url_for('post_detail', post_id=post.id) }}">
+            <img class="card-img" src="{{ post.image_url }}" alt="" loading="lazy">
+        </a>
+        {% endif %}
+        <div class="card-body">
+            <span class="badge">{{ post.category }}</span>
+            <h2 class="card-title"><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
+            <p class="card-text">{{ post.content | truncate(150) }}</p>
+            <p class="meta">By <strong>{{ post.author }}</strong> on {{ post.created_at | pretty_date }}
+                &middot; {{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}</p>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+    {% if page > 1 %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('index', q=search or None, category=active_category or None, page=page-1) }}">Previous</a>
+    {% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('index', q=search or None, category=active_category or None, page=page+1) }}">Next</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+    <h2>No posts found</h2>
+    <p>Try a different search or category{% if current_user %}, or write the first post yourself.{% else %}, or sign up to write the first post yourself.{% endif %}</p>
+    {% if current_user %}
+        <a class="btn btn-primary" href="{{ url_for('create_post_page') }}">Write a post</a>
+    {% else %}
+        <a class="btn btn-primary" href="{{ url_for('register_page') }}">Create an account</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
